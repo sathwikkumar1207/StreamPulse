@@ -4,27 +4,71 @@ StreamPulse is an end-to-end data engineering, machine learning, and Power BI an
 
 ---
 
-## Dashboard Previews
+## Dashboard Pages & Visual Breakdown
+
+All three report pages share a unified dark UI built with the custom **Stream Pulse Midnight Cinema** theme ([`powerbi/stream_pulse_theme.json`](powerbi/stream_pulse_theme.json)), a 3-tab page navigation bar, and global cross-filtering slicers for **Region**, **Platform Name**, **Content Type**, and **Full Date**.
 
 ### 1. Executive Overview
+Provides a high-level pulse of platform reach, watch volume, genre demand, and seasonality across the streaming ecosystem.
+
 ![Executive Overview](screenshots/01_executive_overview.png)
 
-### 2. Recommendation & Engagement
-![Recommendation & Engagement](screenshots/02_recommendation_and_engagement.png)
-
-### 3. Retention & Catalog
-![Retention & Catalog](screenshots/03_retention_and_catalog.png)
+- **Executive KPI Cards:**
+  - **Total Watch Hours:** `12.1K` (`12,145.74` hrs) cumulative streaming duration across all sessions.
+  - **Recommendation CTR %:** `49.77%` share of total playback events triggered from recommendations.
+  - **Total Events:** `12K` (`12,000`) playback sessions across 600 subscribers and 80 titles.
+  - **Avg Completion %:** `64.2%` (`64.16%`) average title watch-through rate.
+  - **Highest Rated Title:** `Autumn in Jaipur`.
+- **Total Watch Hours by Primary Genre (Column Chart):** Ranks genre consumption across *Thriller*, *Crime*, *Action*, *Drama*, *Comedy*, *Romance*, *Sci-Fi*, and *Documentary*, with *Thriller* leading watch-hour volume (~2K hrs).
+- **Total Watch Hours by Month Name (Line Chart):** Tracks monthly viewing momentum from January through December (peaking in June above 1,100 hrs; December tapers because the simulated calendar ends `2026-12-03`).
+- **Total Events by Platform Name (Donut Chart):** Displays event share across OTT platforms — **Netflix** (`4K`, `33.22%`), **JioHotstar** (`3K`, `22.6%`), **Disney+** (`3K`, `22.13%`), and **Prime Video** (`3K`, `22.05%`).
+- **Total Events by Primary Genre and Region (Treemap):** Visualizes event density across genres nested by **North America**, **Europe**, and **APAC** to spotlight regional content preferences.
 
 ---
 
-## Key Metrics (Current Dataset)
+### 2. Recommendation & Engagement
+Evaluates recommendation engine effectiveness, A/B experiment lift, device engagement, and binge-watching behavior.
 
-- **Total Streaming Events:** 12,000 across 600 users, 80 titles, and 9 subscription plans
-- **Total Watch Hours:** 12,145.74 hrs
-- **Average Completion Rate:** 64.16%
-- **Recommendation CTR:** 49.77% overall (**64.02%** in `Personalized_Reco` cohort vs. **35.56%** in `Control`)
-- **Binge Session Rate:** 20.05% overall (**23.17%** in `Personalized_Reco` vs. **16.94%** in `Control`)
-- **Churn Segmentation:** 14 High-risk users (2.33%) and 586 Low-risk users (97.67%)
+![Recommendation & Engagement](screenshots/02_recommendation_and_engagement.png)
+
+- **Engagement KPI Cards:**
+  - **Recommendation CTR %:** `49.8%` overall click-through rate on recommended titles.
+  - **Binge Session Rate %:** `20.1%` (`20.05%`) of sessions achieving high-completion binge thresholds (`completion_pct >= 85%`).
+  - **Avg Completion %:** `64.2%` average completion across all playback events.
+- **Total Events, Avg Completion % and Total Watch Hours by Title & Primary Genre (Bubble Scatter Plot):** Maps every catalog title by **Total Events** (X-axis) vs. **Avg Completion %** (Y-axis), sized by **Total Watch Hours** and color-coded by **Primary Genre** to surface standout high-retention titles vs. low-completion outliers.
+- **Total Events by Device Type and Recommendation Click (Clustered Bar Chart):** Compares recommendation-driven (`True`) vs. organic (`False`) events across **Smart TV**, **Laptop**, **Mobile**, and **Tablet**, showing **Smart TV** as the highest-volume viewing surface.
+- **Total Events by Content Type and Binge Session (Clustered Column Chart):** Breaks down binge (`True`) vs. non-binge (`False`) playback sessions across **Movie**, **Series**, and **Comedy**.
+- **Recommendation CTR % by A/B Cohort (Column Chart):** Quantifies personalization impact — the **`Personalized_Reco`** cohort achieves **`64%`** (`64.02%`) recommendation CTR compared to **`36%`** (`35.56%`) in the **`Control`** cohort (alongside higher completion `66.64%` vs. `61.69%` and binge rate `23.17%` vs. `16.94%`).
+
+---
+
+### 3. Retention & Catalog
+Connects Random Forest churn-risk predictions with subscriber inactivity diagnostics and TF-IDF content-based recommendations for retention workflows.
+
+![Retention & Catalog](screenshots/03_retention_and_catalog.png)
+
+- **Retention KPI Cards:**
+  - **High Risk Users:** `14` subscribers flagged in the `High` churn-risk segment.
+  - **Avg Churn Risk Score:** `0.02` portfolio-wide mean churn probability.
+  - **Total Events:** `12K` total viewing events in scope.
+  - **Highest Rated Title:** `Autumn in Jaipur`.
+- **Subscriber Churn Watchlist (Left Table):** Lists individual users sorted by **Churn Score** descending (`User Id`, `Region`, `Days Inactive`, `Completion %`, `Churn Score`, `Churn Segment`), surfacing high-risk subscribers (scores `0.69`–`0.97` with extended inactivity) for targeted re-engagement campaigns.
+- **Catalog & Content Recommendations Table (Center Table):** Combines catalog metadata (`Title Name`, `Primary Genre`, `Imdb Score`), the **TF-IDF + cosine similarity** **`Similar Title Reco`** generated by [`src/pipeline.py`](src/pipeline.py), and **`Total Watch Hours`** (totalling `12,145.74` hrs).
+- **Watch Hours vs. Inactivity by Risk (Clustered Column Chart):** Contrasts cumulative watch hours against total inactive days across `Low` and `High` risk groups, highlighting how inactivity spikes while watch hours collapse in the high-risk cohort.
+- **Subscribers by Churn Risk (Donut Chart):** Summarizes the 600-user subscriber base — **586 (`97.67%`)** `Low` risk vs. **14 (`2.33%`)** `High` risk.
+
+---
+
+## Key Metrics Summary
+
+| Metric | Value | Notes |
+| :--- | :--- | :--- |
+| **Total Streaming Events** | `12,000` | Across 600 users, 80 titles, and 9 subscription plans |
+| **Total Watch Hours** | `12,145.74 hrs` | Displayed as `12.1K` in Executive Overview |
+| **Average Completion Rate** | `64.16%` | Displayed as `64.2%` across dashboard cards |
+| **Recommendation CTR** | `49.77%` | `64.02%` (`Personalized_Reco`) vs. `35.56%` (`Control`) |
+| **Binge Session Rate** | `20.05%` | `23.17%` (`Personalized_Reco`) vs. `16.94%` (`Control`) |
+| **Churn Segmentation** | `14 High` / `586 Low` | `2.33%` High risk, `97.67%` Low risk |
 
 ---
 
